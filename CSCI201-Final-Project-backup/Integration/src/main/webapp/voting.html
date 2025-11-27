@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Plan Voting</title>
+    <link rel="stylesheet" href="voting.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Vote for a Travel Plan Proposal</h1>
+
+        <div class="select-container">
+            <label for="planSelect">Choose a Travel Plan:</label>
+            <select id="planSelect" disabled>
+                <option value="">Select a travel plan...</option>
+            </select>
+        </div>
+
+        <div id="proposalsContainer" class="proposals-container"></div>
+
+        <p id="message"></p>
+    </div>
+
+    <script src="vote.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Flight Search Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light py-5">
+  <div class="container">
+    <h2 class="mb-4 text-center">Test Flight Search</h2>
+
+    <div class="card p-4 shadow-sm">
+      <div class="mb-3">
+        <label for="flightFrom" class="form-label">From (IATA)</label>
+        <input type="text" id="flightFrom" class="form-control" placeholder="e.g., LAX">
+      </div>
+      <div class="mb-3">
+        <label for="flightTo" class="form-label">To (IATA)</label>
+        <input type="text" id="flightTo" class="form-control" placeholder="e.g., HND">
+      </div>
+      <div class="mb-3">
+        <label for="flightDate" class="form-label">Date</label>
+        <input type="date" id="flightDate" class="form-control">
+      </div>
+      <button class="btn btn-primary w-100" onclick="searchFlights()">Search Flights</button>
+
+      <div id="flightResults" class="mt-4"></div>
+    </div>
+  </div>
+
+  <script>
+    async function searchFlights() {
+      const from = document.getElementById('flightFrom').value;
+      const to = document.getElementById('flightTo').value;
+      const date = document.getElementById('flightDate').value;
+      const flightResultsDiv = document.getElementById('flightResults');
+      flightResultsDiv.innerHTML = 'Searching for flights...';
+
+      if (!from || !to || !date) {
+        flightResultsDiv.innerHTML = '<div class="text-danger">Please enter from, to, and date.</div>';
+        return;
+      }
+
+      try {
+        const url = `api/flights?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${encodeURIComponent(date)}`;
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+
+        const flights = await response.json();
+        if (flights.length === 0) {
+          flightResultsDiv.innerHTML = '<div>No flights found.</div>';
+          return;
+        }
+
+        let resultsHTML = '';
+        flights.forEach(flight => {
+          resultsHTML += `
+            <div class="border p-2 mb-3">
+              <p><strong>Airline:</strong> ${flight.airline}</p>
+              <p><strong>Departure:</strong> ${flight.departure}</p>
+              <p><strong>Arrival:</strong> ${flight.arrival}</p>
+              <p><strong>Duration:</strong> ${flight.duration}</p>
+              <p><strong>Stops:</strong> ${flight.stops}</p>
+              <p><strong>Flight Number(s):</strong> ${flight.flightNumber}</p>
+              <p><strong>Price:</strong> USD ${flight.price}</p>
+              <p><strong>Legs:</strong></p>
+              <ul>${flight.legs.map(leg => `<li>${leg}</li>`).join('')}</ul>
+            </div>`;
+        });
+        flightResultsDiv.innerHTML = resultsHTML;
+
+      } catch (error) {
+        flightResultsDiv.innerHTML = `<div class="text-danger">Failed to fetch flights: ${error.message}</div>`;
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>

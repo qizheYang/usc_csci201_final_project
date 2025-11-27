@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <link rel="stylesheet" href="style.css">
+    <style>
+    </style>
+</head>
+
+<body>
+    <main>
+        <div class="mainCard">
+            <div class="pictureContainer">
+                <img class="mainPicture" src="images/travelLogo.jpeg">
+            </div>
+
+            <div class="mainInfo">
+                <p class="infoLabel">Welcome to Travelers</p>
+
+                <!-- <p class="infoLabel">Login</p> -->
+
+                <form class="infoForm" id="infoForm">
+                    <p class="inputLabel">Username</p>
+                    <input class="input" id="usernameInput" name="username" type="text" placeholder="Enter username"
+                        required>
+                    <p class="inputError" id="usernameError"></p>
+
+                    <p class="inputLabel">Password</p>
+                    <input class="input" id="passwordInput" name="password" type="password" placeholder="Enter password"
+                        required>
+                    <p class="inputError" id="passwordError"></p>
+
+                    <button class="submitButton">Login</button>
+                </form>
+
+                <p class="underInfoText">Don't have an account? <a class="alternateLink"
+                        href="register.html">Register</a></p>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+    </footer>
+
+    <script>
+        //check login credentials and login if correct
+        document.getElementById("infoForm").addEventListener('submit', event => {
+            event.preventDefault();
+
+            const username = event.target.username.value;
+            const password = event.target.password.value;
+
+            fetch("Login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
+            })
+                .then(response => response.text())
+                .then(response => {
+                    console.log(response);
+                    if (response.trim() === "valid") {
+                        localStorage.setItem("username", username);
+                        /* document.getElementById("passwordError").textContent = "Success"; */
+                    }
+                    else {
+                        document.getElementById("passwordError").textContent = "Username and password mismatch";
+                    }
+                });
+        })
+
+
+    </script>
+</body>
+
+</html>

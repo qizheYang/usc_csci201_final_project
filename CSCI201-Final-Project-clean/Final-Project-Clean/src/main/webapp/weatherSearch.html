@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Weather Search Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-light py-5">
+
+  <div class="container">
+    <h2 class="mb-4 text-center">Test Weather Search</h2>
+
+    <div class="card p-4 shadow-sm">
+      <div class="mb-3">
+        <label for="weatherLocation" class="form-label">Enter City</label>
+        <input type="text" id="weatherLocation" class="form-control" placeholder="e.g., Los Angeles" />
+      </div>
+      <button class="btn btn-primary w-100" onclick="searchWeather()">Check Weather</button>
+
+      <div id="weatherResults" class="mt-4"></div>
+    </div>
+  </div>
+
+  <script>
+    async function searchWeather() {
+      const location = document.getElementById('weatherLocation').value.trim();
+      const weatherResultsDiv = document.getElementById('weatherResults');
+      weatherResultsDiv.innerHTML = 'Searching...';
+
+      if (!location) {
+        weatherResultsDiv.innerHTML = '<div class="text-danger">Please enter a location.</div>';
+        return;
+      }
+
+      try {
+        const url = `api/weather?location=${encodeURIComponent(location)}`;
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const weatherData = await response.json();
+        weatherResultsDiv.innerHTML = `
+          <p><strong>Temperature:</strong> ${weatherData.temperature}°C</p>
+          <p><strong>Condition:</strong> ${weatherData.condition}</p>
+          <img src="${weatherData.iconUrl}" alt="Weather Icon" />
+        `;
+      } catch (error) {
+        weatherResultsDiv.innerHTML = `<div class="text-danger">Failed to fetch weather: ${error.message}</div>`;
+        console.error(error);
+      }
+    }
+  </script>
+
+</body>
+</html>

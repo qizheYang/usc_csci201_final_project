@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Friends List</title>
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 10px;
+	  justify-content: center;  
+ 	  align-items: center;
+	  display: flex;  
+    }
+
+    #box{
+      width: 300px;
+	  height: 150px;
+      padding: 15px;
+      background-color: white;
+	  border: 1px solid #CCC;
+      border-radius: 100px;
+	  text-align: center;
+    }
+
+    #accountInfo{
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+	  justify-content: center;
+    }
+
+    #accountInfo::before{
+      content: "👤";
+      font-size: 20px;
+	  margin-right: 5px;
+    }
+
+    #addFriendBox{
+      display: flex;
+      gap: 5px;
+      margin-bottom: 20px;
+	  justify-content: center;
+    }
+
+    
+
+    #addFriendButton{
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+	#friendNameInput{
+		padding: 8px;
+		border-radius: 5px;
+		border: 1px solid #ccc;
+		width: 70%; 
+	}
+
+    
+
+	#message{
+		color: green;
+	}
+
+
+  </style>
+</head>
+<body>
+  <div id="box">
+    <div id="accountInfo">Friends Portal</div>
+
+    <h3>Add Friends</h3>
+
+    <div id="addFriendBox">
+      <input type="text" id="friendNameInput" placeholder="Add Friend (username)">
+      <button id="addFriendButton">+</button>
+    </div>
+	<p id="message"></p>
+
+    <ul id="friendsList"></ul>
+  </div>
+
+
+<script>
+	document.getElementById("addFriendButton").addEventListener("click", function () {
+	const friendName = document.getElementById("friendNameInput").value;
+	const message = document.getElementById("message");
+	fetch("/AddFriendServlet", {
+		method: "POST",
+		headers: {
+        "Content-Type": "application/json"
+      },
+	  body: JSON.stringify({
+        friendUsername: friendName,
+		senderUsernameID: 1
+      })
+	}).then(() => {
+		message.textContent = "Friend Added Successfully!";
+		message.style.opacity = 1;
+
+
+
+		setTimeout(() => {
+		message.style.opacity = 0;
+		}, 5000);
+	});
+});
+
+</script>
+
+  
+</body>
+</html>

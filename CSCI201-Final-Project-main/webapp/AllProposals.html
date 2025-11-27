@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>All Proposals</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="travelplan.css" />
+  <script>
+    async function loadProposals() {
+      const pollID = new URLSearchParams(window.location.search).get("pollID");
+      if (!pollID) {
+        document.getElementById("proposals").innerText = "Missing pollID in URL.";
+        return;
+      }
+
+      const res = await fetch(`/getProposals?pollID=${pollID}`);
+      const data = await res.json();
+
+      if (!data.success) {
+        document.getElementById("proposals").innerText = "Failed to load proposals.";
+        return;
+      }
+
+      const container = document.getElementById("proposals");
+      data.proposals.forEach((p) => {
+        const div = document.createElement("div");
+        div.className = "proposal";
+        div.innerHTML = `
+          <h3>${p.title}</h3>
+          <p>${p.description}</p>
+          <hr />
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    window.onload = loadProposals;
+  </script>
+</head>
+<body>
+  <h1>Proposals in This Project</h1>
+  <div id="proposals">Loading...</div>
+</body>
+</html>

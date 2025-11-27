@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+    .dashboard { display: grid; grid-template-columns: 3fr 1fr; gap: 20px; }
+    .panel { background: #fff; border: 1px solid #ccc; border-radius: 4px; display: flex; flex-direction: column; }
+    .panel-header { padding: 12px 16px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+    .panel-header h2 { font-size: 1.1rem; letter-spacing: .5px; }
+    .action-btn { background: none; border: none; font-size: 1rem; cursor: pointer; color: #205375; }
+    .item-list { list-style: none; padding: 8px 0; flex: 1; overflow-y: auto; }
+    .item { padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; }
+    .item:last-child { border-bottom: none; }
+    .item .info { flex: 1; display: flex; justify-content: space-between; margin-right: 8px; }
+    .remove-btn { background: none; border: none; font-size: 1rem; cursor: pointer; }
+    .sidebar .panel { margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Left Column -->
+    <div>
+      <div class="panel" id="projects-panel">
+        <div class="panel-header">
+          <h2>My Projects</h2>
+          <button class="action-btn" id="add-project-btn">＋</button>
+        </div>
+        <ul class="item-list" id="projects-list">
+          <!-- Projects added dynamically -->
+        </ul>
+      </div>
+
+      <div class="panel" id="collab-panel">
+        <div class="panel-header">
+          <h2>Collaborations</h2>
+        </div>
+        <ul class="item-list" id="collab-list">
+          <!-- Collaborations loaded dynamically -->
+        </ul>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="sidebar">
+      <div class="panel" id="account-panel">
+        <div class="panel-header">
+          <h2>Account Info</h2>
+        </div>
+        <div id="account-user" style="padding: 16px;">Loading...</div>
+        <div id="account-action" style="padding: 0 16px 16px;"></div>
+      </div>
+
+      <div class="panel" id="friends-panel">
+        <div class="panel-header">
+          <h2>Friends List</h2>
+          <button class="action-btn" onclick="window.location.href='friend.html'">＋</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Display logged-in username and action button
+    const storedUser = localStorage.getItem('username');
+    const accountEl = document.getElementById('account-user');
+    const actionEl = document.getElementById('account-action');
+    if (storedUser) {
+      accountEl.textContent = `Logged in as ${storedUser}`;
+    } else {
+      accountEl.textContent = `Logged in as Guest`;
+      actionEl.innerHTML = `<button class="action-btn" onclick="window.location.href='register.html'">Register</button>`;
+    }
+
+    // Generic remove handler
+    document.addEventListener('click', function(e) {
+      if (e.target.classList.contains('remove-btn')) {
+        const item = e.target.closest('.item');
+        if (item) item.remove();
+      }
+    });
+
+    // Add project handler
+    document.getElementById('add-project-btn').addEventListener('click', function() {
+      const name = prompt('Enter project name:');
+      const date = prompt('Enter project date:');
+      if (name && date) {
+        const li = document.createElement('li');
+        li.className = 'item';
+        li.innerHTML = `<div class="info"><span>${name}</span><span>${date}</span></div><button class="remove-btn">－</button>`;
+        document.getElementById('projects-list').appendChild(li);
+      }
+    });
+
+    // TODO: Load collaborations dynamically
+  </script>
+</body>
+</html>

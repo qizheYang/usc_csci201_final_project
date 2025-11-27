@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Travel Planner</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <link rel="stylesheet" href="travelplan.css" />
+    <style>
+        #weatherResults, #hotelResults, #flightResults {
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="container mt-5">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card mb-4">
+                    <div class="card-header text-center">
+                        <h2 class="mb-0">Create Travel Plan</h2>
+                    </div>
+                    <div class="card-body">
+                        <form id="createTravelPlanForm">
+                            <input type="hidden" id="groupID" value="1" />
+                            <input type="hidden" id="username" />
+
+                            <div class="mb-3">
+                                <label for="planTitle" class="form-label">Plan Title</label>
+                                <input type="text" class="form-control" id="planTitle" required />
+                                <div class="text-danger mt-1" id="validation-message-title" style="display: none;">Plan title is required.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="planDescription" class="form-label">Description</label>
+                                <textarea class="form-control" id="planDescription" rows="3"></textarea>
+                            </div>
+
+                            <h4 class="mt-4 mb-3">Location Details</h4>
+
+                            <div class="mb-3">
+                                <label for="location" class="form-label">Address/Location</label>
+                                <input type="text" class="form-control" id="location" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="costEstimate" class="form-label">Cost Estimate ($)</label>
+                                <input type="number" class="form-control" id="costEstimate" min="0" step="0.01" />
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-secondary" onclick="goBackToList()">Cancel</button>
+                                <button type="button" class="btn btn-primary" id="saveButton" onclick="createTravelPlan()">Create Plan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card mb-4">
+                    <div class="card-header text-center">
+                        <h2>Check the Weather</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="weatherLocation" class="form-label">Enter City</label>
+                            <input type="text" id="weatherLocation" class="form-control" placeholder="e.g., Los Angeles" />
+                        </div>
+                        <button class="btn btn-primary w-100" onclick="searchWeather()">Check Weather</button>
+                        <div id="weatherResults" class="mt-4"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card mb-4">
+                    <div class="card-header text-center">
+                        <h2>Find Hotels</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="hotelLocation" class="form-label">City</label>
+                            <input type="text" id="hotelLocation" class="form-control" placeholder="e.g., Tokyo">
+                        </div>
+                        <div class="mb-3">
+                            <label for="checkInDate" class="form-label">Check-In Date</label>
+                            <input type="date" id="checkInDate" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label for="checkOutDate" class="form-label">Check-Out Date</label>
+                            <input type="date" id="checkOutDate" class="form-control">
+                        </div>
+                        <button class="btn btn-primary w-100" onclick="searchHotels()">Search Hotels</button>
+                        <div id="hotelResults" class="mt-4"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card mb-4">
+                    <div class="card-header text-center">
+                        <h2>Find Flights</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="flightFrom" class="form-label">From (IATA)</label>
+                            <input type="text" id="flightFrom" class="form-control" placeholder="e.g., LAX">
+                        </div>
+                        <div class="mb-3">
+                            <label for="flightTo" class="form-label">To (IATA)</label>
+                            <input type="text" id="flightTo" class="form-control" placeholder="e.g., HND">
+                        </div>
+                        <div class="mb-3">
+                            <label for="flightDate" class="form-label">Date</label>
+                            <input type="date" id="flightDate" class="form-control">
+                        </div>
+                        <button class="btn btn-primary w-100" onclick="searchFlights()">Search Flights</button>
+                        <div id="flightResults" class="mt-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="travelplan.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = localStorage.getItem('username');
+            if (!user) {
+                alert('You must be logged in to create a plan.');
+                window.location.href = 'login.html';
+            } else {
+                document.getElementById('username').value = user;
+            }
+        });
+
+        async function searchWeather() {
+            const location = document.getElementById('weatherLocation').value.trim();
+            const weatherResultsDiv = document.getElementById('weatherResults');
+            weatherResultsDiv.innerHTML = 'Searching...';
+
+            if (!location) {
+                weatherResultsDiv.innerHTML = '<div class="text-danger">Please enter a location.</div>';
+                return;
+            }
+
+            try {
+                const url = `api/weather?location=${encodeURIComponent(location)}`;
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                const weatherData = await response.json();
+                let iconHTML = '';
+                if (weatherData.iconUrl) {
+                    iconHTML = `<img src="${weatherData.iconUrl}" alt="Weather Icon" />`;
+                }
+                weatherResultsDiv.innerHTML = `
+          <p><strong>Temperature:</strong> ${weatherData.temperature}°C</p>
+          <p><strong>Condition:</strong> ${weatherData.condition}</p>
+          ${iconHTML}
+        `;
+            } catch (error) {
+                weatherResultsDiv.innerHTML = `<div class="text-danger">Failed to fetch weather: ${error.message}</div>`;
+                console.error(error);
+            }
+        }
+
+        async function searchHotels() {
+            const city = document.getElementById('hotelLocation').value;
+            const checkInDate = document.getElementById('checkInDate').value;
+            const checkOutDate = document.getElementById('checkOutDate').value;
+            const hotelResultsDiv = document.getElementById('hotelResults');
+            hotelResultsDiv.innerHTML = 'Searching hotels...';
+
+            if (!city || !checkInDate || !checkOutDate) {
+                hotelResultsDiv.innerHTML = '<div class="text-danger">Please fill in all fields.</div>';
+                return;
+            }
+
+            try {
+                const url = `api/hotels?city=${encodeURIComponent(city)}&checkInDate=${encodeURIComponent(checkInDate)}&checkOutDate=${encodeURIComponent(checkOutDate)}`;
+                const response = await fetch(url);
+
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+
+                const hotels = await response.json();
+                if (hotels.length === 0) {
+                    hotelResultsDiv.innerHTML = 'No hotels found.';
+                    return;
+                }
+
+                let resultsHTML = '';
+                hotels.forEach(hotel => {
+                    resultsHTML += `
+            <div class="border p-2 mb-3">
+              <p><strong>Hotel Name:</strong> ${hotel.hotelName}</p>
+              <p><strong>Rate:</strong> $${hotel.lowestRoomRate}</p>
+              <p><strong>Distance from Airport:</strong> ${hotel.distanceFromAirport} km</p>
+              <p><strong>Check-In:</strong> ${hotel.checkInDate}</p>
+              <p><strong>Check-Out:</strong> ${hotel.checkOutDate}</p>
+              <p><strong>Address:</strong> ${hotel.formattedAddress}</p>
+              <p><strong>Latitude:</strong> ${hotel.latitude}</p>
+              <p><strong>Longitude:</strong> ${hotel.longitude}</p>
+            </div>`;
+                });
+                hotelResultsDiv.innerHTML = resultsHTML;
+
+            } catch (error) {
+                hotelResultsDiv.innerHTML = `<div class="text-danger">Failed to fetch hotels: ${error.message}</div>`;
+                console.error(error);
+            }
+        }
+
+        async function searchFlights() {
+            const from = document.getElementById('flightFrom').value;
+            const to = document.getElementById('flightTo').value;
+            const date = document.getElementById('flightDate').value;
+            const flightResultsDiv = document.getElementById('flightResults');
+            flightResultsDiv.innerHTML = 'Searching for flights...';
+
+            if (!from || !to || !date) {
+                flightResultsDiv.innerHTML = '<div class="text-danger">Please enter from, to, and date.</div>';
+                return;
+            }
+
+            try {
+                const url = `api/flights?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${encodeURIComponent(date)}`;
+                const response = await fetch(url);
+
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+
+                const flights = await response.json();
+                if (flights.length === 0) {
+                    flightResultsDiv.innerHTML = '<div>No flights found.</div>';
+                    return;
+                }
+
+                let resultsHTML = '';
+                flights.forEach(flight => {
+                    resultsHTML += `
+            <div class="border p-2 mb-3">
+              <p><strong>Airline:</strong> ${flight.airline}</p>
+              <p><strong>Departure:</strong> ${flight.departure}</p>
+              <p><strong>Arrival:</strong> ${flight.arrival}</p>
+              <p><strong>Duration:</strong> ${flight.duration}</p>
+              <p><strong>Stops:</strong> ${flight.stops}</p>
+              <p><strong>Flight Number(s):</strong> ${flight.flightNumber}</p>
+              <p><strong>Price:</strong> USD ${flight.price}</p>
+              <p><strong>Legs:</strong></p>
+              <ul>${flight.legs.map(leg => `<li>${leg}</li>`).join('')}</ul>
+            </div>`;
+                });
+                flightResultsDiv.innerHTML = resultsHTML;
+
+            } catch (error) {
+                flightResultsDiv.innerHTML = `<div class="text-danger">Failed to fetch flights: ${error.message}</div>`;
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>

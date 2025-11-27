@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Friends List</title>
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 10px;
+	  justify-content: center;  
+ 	  align-items: center;
+	  display: flex;  
+    }
+    
+    #vertical{
+    	display: flex;
+	    flex-direction: column;
+	    align-items: center;
+	    margin-top: 20px;
+	    border: 1px solid #CCC;
+	    border-radius: 6px;
+    }
+
+    #addFriendField{
+      width: 300px;
+	 
+      padding: 15px;
+      background-color: white;
+	  
+	  text-align: center;
+	  border-radius: 6px;
+	 
+    }
+
+    #accountInfo{
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+	  justify-content: center;
+	  font-size: 25px;
+    }
+
+    
+
+    #addFriendBox{
+      display: flex;
+      gap: 5px;
+     
+	  justify-content: center;
+    }
+
+    
+
+    #addFriendButton{
+      padding: 5px 10px;
+      cursor: pointer;
+      border: 1px solid #ccc;
+    }
+
+	#friendNameInput{
+		padding: 8px;
+		border-radius: 5px;
+		border: 1px solid #ccc;
+		width: 70%; 
+	}
+
+    
+
+	#message{
+		color: green;
+	}
+	
+	#friendsSection{
+		background-color: white;
+		border-radius: 6px;
+   	    padding: 10px;
+		width: 250px;
+		height: fit-content;
+		text-align: center;
+	}
+	
+	#friendsSection h3{
+		margin-top: 0px;
+		text-decoration: underline;
+	}
+	
+	#friendsList{
+	    padding: 0;
+	}
+	
+	.friendEntry{
+		padding: 8px;
+	    margin-bottom: 6px;
+	    background-color: #149618;
+	    border-radius: 6px;
+	    text-align: center;
+	    color: white;
+	}
+	
+	.line{
+		margin-top: 25px;
+		width: 90%;
+		height: 2px;
+		background-color: black;
+		border: none;
+	}
+
+
+  </style>
+</head>
+<body>
+<div id = "vertical">
+  <div id = "addFriendField">
+    <div id = "accountInfo">🧑‍🧑‍🧒 Friends Portal</div>
+
+    <h3>Add Friends Below</h3>
+
+    <div id = "addFriendBox">
+      <input type = "text" id="friendNameInput" placeholder="Add Friend (username)">
+      <button id = "addFriendButton">+</button>
+    </div>
+    <p id = "message"></p>
+    <hr class = "line">
+  </div>
+  
+  <div id = "friendsSection">
+  	<h3>Friends List</h3>
+  	<ul id = "friendsList"></ul>
+  
+  </div>
+
+  <div style="margin-top: 20px;">
+	<button onclick="window.location.href='dashboard.html'">Return to Dashboard</button>
+  </div>
+  
+</div>
+
+<script>
+	/* const container = document.getElementById('button-container');
+
+	const dashboardBtn = document.createElement('button');
+    dashboardBtn.className = 'btn';
+    dashboardBtn.textContent = 'Return to Dashboard';
+    dashboardBtn.onclick = () => window.location.href = 'dashboard.html';
+    container.appendChild(dashboardBtn); */
+
+	document.getElementById("addFriendButton").addEventListener("click", function () {
+	const friendName = document.getElementById("friendNameInput").value;
+	const message = document.getElementById("message");
+	const senderID = localStorage.getItem("userID");
+	fetch("AddFriendServlet", {
+		method: "POST",
+		headers: {
+        "Content-Type": "application/json"
+      },
+	  body: JSON.stringify({
+        friendUsername: friendName,
+		senderUsernameID: parseInt(senderID)
+      })
+	}).then(() => {
+		message.textContent = "Friend Added Successfully!";
+		message.style.opacity = 1;
+		showFriendsList();
+
+
+		setTimeout(() => {
+		message.style.opacity = 0;
+		}, 5000);
+	});
+});
+	
+	function showFriendsList() {
+		const userID = localStorage.getItem("userID");
+	
+		fetch(`GetFriendsServlet?userID=${userID}`)
+		.then(response => response.json())
+		.then(friends => {
+
+		    const friendsList = document.getElementById("friendsList");
+		    friendsList.innerHTML = ""; 
+		    for(let i = 0; i < friends.length; i++){		    
+		    	const friend = friends[i];
+		    	const div = document.createElement("div");
+		    	div.textContent = friend.username;
+		    	div.classList.add("friendEntry");
+		    	friendsList.appendChild(div);
+		    }
+		    	
+		    	
+    });
+}
+
+		window.onload = showFriendsList;
+
+</script>
+
+  
+</body>
+</html>

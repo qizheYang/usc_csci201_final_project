@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    h1 {
+      margin-bottom: 24px;
+      color: #205375;
+    }
+
+    .btn {
+      background-color: #205375;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 12px 24px;
+      margin: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      width: 200px;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background-color: #163b59;
+    }
+  </style>
+</head>
+<body>
+  <h1>Dashboard</h1>
+
+  <div id="button-container">
+    <!-- Buttons inserted here by JS -->
+  </div>
+
+  <script>
+    const container = document.getElementById('button-container');
+    const username = localStorage.getItem('username');
+
+    // Always show Plan List
+    const planBtn = document.createElement('button');
+    planBtn.className = 'btn';
+    planBtn.textContent = 'Plan List';
+    planBtn.onclick = () => window.location.href = 'allProposals.html';
+    container.appendChild(planBtn);
+
+    // Always show API tools
+    const weatherBtn = document.createElement('button');
+    weatherBtn.className = 'btn';
+    weatherBtn.textContent = 'Weather Search';
+    weatherBtn.onclick = () => window.location.href = 'weatherSearch.html';
+    container.appendChild(weatherBtn);
+
+    const hotelBtn = document.createElement('button');
+    hotelBtn.className = 'btn';
+    hotelBtn.textContent = 'Hotel Search';
+    hotelBtn.onclick = () => window.location.href = 'hotelSearch.html';
+    container.appendChild(hotelBtn);
+
+    const flightBtn = document.createElement('button');
+    flightBtn.className = 'btn';
+    flightBtn.textContent = 'Flight Search';
+    flightBtn.onclick = () => window.location.href = 'flightSearch.html';
+    container.appendChild(flightBtn);
+
+    if (username && username != "guest") {
+      // Logged-in buttons
+      const friendBtn = document.createElement('button');
+      friendBtn.className = 'btn';
+      friendBtn.textContent = 'Friends List';
+      friendBtn.onclick = () => window.location.href = 'friend.html';
+      container.appendChild(friendBtn);
+
+      const logoutBtn = document.createElement('button');
+      logoutBtn.className = 'btn';
+      logoutBtn.textContent = 'Log Out';
+      logoutBtn.onclick = () => {
+        localStorage.removeItem('username');
+        window.location.reload();
+      };
+      container.appendChild(logoutBtn);
+    } else {
+      // Not logged-in button
+      const loginBtn = document.createElement('button');
+      loginBtn.className = 'btn';
+      loginBtn.textContent = 'Log In';
+      loginBtn.onclick = () => window.location.href = 'login.html';
+      container.appendChild(loginBtn);
+    }
+  </script>
+</body>
+</html>
